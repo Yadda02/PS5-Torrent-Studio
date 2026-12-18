@@ -1,0 +1,38 @@
+name: Build Torrent Studio launcher startup probe
+on:
+  push:
+    branches: [v0.4-probe]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      LLVM_CONFIG: /usr/bin/llvm-config-19
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM 19
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-19 lld-19 llvm-19 unzip
+      - name: Download and verify SDK
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/sdk.zip" https://github.com/ps5-payload-dev/sdk/releases/download/v0.43/ps5-payload-sdk.zip
+          echo "a9cc9929f21b2b2c5d5b309f3bab4997067c45281c0622cf4838b1aecba66fcb  $RUNNER_TEMP/sdk.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/sdk.zip" -d "$RUNNER_TEMP/sdk"
+          "$RUNNER_TEMP/sdk/ps5-payload-sdk/bin/prospero-clang" --version
+      - name: Compile minimal startup probe
+        run: |
+          mkdir -p out
+          "$RUNNER_TEMP/sdk/ps5-payload-sdk/bin/prospero-clang" -O2 -Wall -Wextra -Werror launcher-probe/launcher-probe.c -o out/ps5-torrent-studio-launcher-probe.elf
+          file out/*.elf
+          readelf -h out/*.elf
+          readelf -d out/*.elf
+          cd out
+          sha256sum *.elf > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PS5-Torrent-Studio-launcher-probe
+          path: out/
+          if-no-files-found: error
