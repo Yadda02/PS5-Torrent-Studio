@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          make -f Makefile.ps5 PS5_SDK="$PS5_SDK" JOBS=2 "$PWD/ps5-build/ps5-torrent-studio.elf"
+          make -f Makefile.ps5 PS5_SDK="$PS5_SDK" JOBS=4 "$PWD/ps5-build/ps5-torrent-studio.elf"
           file ps5-build/ps5-torrent-studio.elf
           cp ps5-build/ps5-torrent-studio.elf "$GITHUB_WORKSPACE/out/ps5-torrent-studio-v0.4.elf"
       - name: Verify artifact types and checksums
