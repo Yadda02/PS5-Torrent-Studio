@@ -1,0 +1,81 @@
+name: PS5 Torrent Studio v0.4 diagnostic build
+on:
+  push:
+    branches: [v0.4-diagnostic]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      LLVM_CONFIG: llvm-config-19
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-19 lld-19 llvm-19 build-essential make autoconf automake libtool gettext autopoint m4 cmake perl python3 pkg-config curl unzip openssl
+      - name: Verify and unpack PS5 SDK 0.43
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/ps5-payload-sdk.zip" https://github.com/ps5-payload-dev/sdk/releases/download/v0.43/ps5-payload-sdk.zip
+          echo "a9cc9929f21b2b2c5d5b309f3bab4997067c45281c0622cf4838b1aecba66fcb  $RUNNER_TEMP/ps5-payload-sdk.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/ps5-payload-sdk.zip" -d "$RUNNER_TEMP/sdk"
+          SDK="$RUNNER_TEMP/sdk/ps5-payload-sdk"
+          test -x "$SDK/bin/prospero-clang"
+          "$SDK/bin/prospero-clang" --version
+          echo "PS5_SDK=$SDK" >> "$GITHUB_ENV"
+      - name: Unpack source and compile launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -q PS5-Torrent-Studio-v0.4-diagnostic-source.zip -d source
+          cd source/PS5-Torrent-Studio-Launcher
+          make PS5_PAYLOAD_SDK="$PS5_SDK" -j2
+          file *.elf
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp ps5-torrent-studio-browser.elf "$GITHUB_WORKSPACE/out/"
+          cp ps5-torrent-studio-shortcut-install.elf "$GITHUB_WORKSPACE/out/ps5-torrent-studio-shortcut-install-v0.4.elf"
+      - name: Upload launcher diagnostic ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS5-Torrent-Studio-v0.4-launcher
+          path: out/*.elf
+          if-no-files-found: error
+      - name: Run host policy and installer tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd source/PS5-Torrent-Studio
+          g++ -std=c++11 -Wall -Wextra -Werror studio/test_local_session.cc -o /tmp/local-test
+          /tmp/local-test
+          node studio/test_ui.cjs
+          node studio/test_ui.cjs --local
+          cd ../PS5-Torrent-Studio-Launcher
+          cc -std=gnu11 -Wall -Wextra -Werror staging.c diag.c test_staging.c -o /tmp/stage-test
+          /tmp/stage-test
+      - name: Cross-compile main Torrent Studio payload
+        working-directory: source/PS5-Torrent-Studio
+        shell: bash
+        run: |
+          set -euo pipefail
+          make -f Makefile.ps5 PS5_SDK="$PS5_SDK" JOBS=2 "$PWD/ps5-build/ps5-torrent-studio.elf"
+          file ps5-build/ps5-torrent-studio.elf
+          cp ps5-build/ps5-torrent-studio.elf "$GITHUB_WORKSPACE/out/ps5-torrent-studio-v0.4.elf"
+      - name: Verify artifact types and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd out
+          for f in *.elf; do readelf -h "$f"; done
+          sha256sum *.elf > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Upload v0.4 payloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS5-Torrent-Studio-v0.4-ELFs
+          path: out/
+          if-no-files-found: error
