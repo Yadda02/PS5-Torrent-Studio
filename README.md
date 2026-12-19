@@ -39,7 +39,12 @@ From a PC or phone on the same local network, use `http://PS5-IP:6800/`, substit
 
 ## Downloads
 
-See the [Releases page](https://github.com/Yadda02/PS5-Torrent-Studio/releases) for available downloads. The v0.4 backend and final tested launcher package are pending upload; the previous v0.3.0 release remains available.
+**Latest release: [v0.4.0 — Media Launcher](https://github.com/Yadda02/PS5-Torrent-Studio/releases/tag/v0.4.0)**
+
+- [ps5-torrent-studio-v0.4.elf](https://github.com/Yadda02/PS5-Torrent-Studio/releases/download/v0.4.0/ps5-torrent-studio-v0.4.elf) — backend
+- [ps5-torrent-studio-launcher.pkg](https://github.com/Yadda02/PS5-Torrent-Studio/releases/download/v0.4.0/ps5-torrent-studio-launcher.pkg) — Media tab shortcut
+
+SHA-256 checksums are provided in the release notes. The previous v0.3.0 release remains available from the [Releases page](https://github.com/Yadda02/PS5-Torrent-Studio/releases).
 
 ## Compatibility
 
