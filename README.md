@@ -9,7 +9,7 @@ The v0.4 backend now has a companion PS5 application shortcut. The developer has
 ### What's new
 
 - Added a clickable PS5 Torrent Studio tile for the Media tab, with a dedicated application icon.
-- Added a browser deep link to `http://127.0.0.1:6800/` so the console can open its local Torrent Studio interface.
+- Added a browser deep link so the console opens its own local Torrent Studio interface on port 6800.
 - Fixed the launcher installation failure (`0x80B21185`) on the tested setup by rebuilding the package with one PlayGo chunk and the free application DRM classification, rather than the initial 64-chunk/upgradable configuration.
 - Kept the existing v0.4 ELF backend separate from the launcher, so the working download engine does not need to be replaced to add the shortcut.
 
@@ -25,9 +25,9 @@ The application consists of two components:
 1. Start the v0.4 ELF using your existing compatible homebrew payload loader.
 2. Install the new launcher PKG using your existing compatible package installer.
 3. Open the **Media** tab on the PS5 and select **PS5 Torrent Studio**.
-4. The tile opens the local web interface at `http://127.0.0.1:6800/`.
+4. The tile opens the PS5's own local web interface on port 6800.
 
-From a PC or phone on the same local network, use `http://PS5-IP:6800/`, substituting your console's actual local IP address. The launcher does not start the ELF itself; the backend must be running for the web interface to respond. After a console restart, start the backend again as needed.
+From a PC or phone on the same local network, enter your console's own local IP address in the browser with port 6800. The launcher does not start the ELF itself; the backend must be running for the web interface to respond. After a console restart, start the backend again as needed.
 
 ## Existing features
 
